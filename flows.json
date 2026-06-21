@@ -1,0 +1,169 @@
+[
+    {
+        "id": "79247ad531f20c9f",
+        "type": "tab",
+        "label": "Flow 8",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "0870bffbf15c99b0",
+        "type": "mqtt in",
+        "z": "79247ad531f20c9f",
+        "name": "",
+        "topic": "campus/zone1/environment",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "1956cc35cada3ea1",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 200,
+        "y": 160,
+        "wires": [
+            [
+                "722331abba7f0118",
+                "b3b3c00cce1eda0f"
+            ]
+        ]
+    },
+    {
+        "id": "722331abba7f0118",
+        "type": "function",
+        "z": "79247ad531f20c9f",
+        "name": "parse mqtt",
+        "func": "// 1. Capture the raw MQTT telemetry\nvar raw_data = msg.payload;\n\n// 2. Construct the Time-Series compliant object\nvar ts_document = {\n    \"timestamp\": new Date(),             // Generates BSON Date required by Atlas\n    \"sensor_id\": raw_data.sensor_id,     // Maps the static device ID\n    \"temperature\": raw_data.temperature, // Telemetry value 1\n    \"humidity\": raw_data.humidity        // Telemetry value 2\n};\n\n// 3. Pass the formatted document forward\nmsg.payload = ts_document;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 160,
+        "wires": [
+            [
+                "48cd80cadc982fd4",
+                "12beafa16b0ec7ed"
+            ]
+        ]
+    },
+    {
+        "id": "48cd80cadc982fd4",
+        "type": "mongodb4",
+        "z": "79247ad531f20c9f",
+        "clientNode": "c903758301ab34af",
+        "mode": "collection",
+        "collection": "environment_telemetry",
+        "operation": "insertOne",
+        "output": "toArray",
+        "maxTimeMS": "0",
+        "handleDocId": false,
+        "name": "",
+        "x": 660,
+        "y": 140,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "b3b3c00cce1eda0f",
+        "type": "debug",
+        "z": "79247ad531f20c9f",
+        "name": "debug",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 370,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "12beafa16b0ec7ed",
+        "type": "debug",
+        "z": "79247ad531f20c9f",
+        "name": "debug",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 610,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "1956cc35cada3ea1",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "j91c706c.ala.asia-southeast1.emqxsl.com",
+        "port": "8883",
+        "tls": "",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "c903758301ab34af",
+        "type": "mongodb4-client",
+        "name": "",
+        "protocol": "mongodb",
+        "hostname": "",
+        "port": "",
+        "dbName": "smart_campus3",
+        "appName": "",
+        "authSource": "",
+        "authMechanism": "DEFAULT",
+        "tls": false,
+        "tlsCAFile": "",
+        "tlsCertificateKeyFile": "",
+        "tlsInsecure": false,
+        "connectTimeoutMS": "30000",
+        "socketTimeoutMS": "0",
+        "minPoolSize": "0",
+        "maxPoolSize": "100",
+        "maxIdleTimeMS": "0",
+        "uri": "mongodb+srv://razgrizhd_db_user:razgrizdemon@cluster0.o1nazck.mongodb.net/?appName=Cluster0",
+        "advanced": "{}",
+        "uriTabActive": "tab-uri-advanced"
+    },
+    {
+        "id": "430be940cfd03bb5",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-mongodb4": "3.4.0"
+        }
+    }
+]
